@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ru" data-theme="coquette">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мой уютный дневник настроения</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav">
+      <button type="button" class="nav-btn active" id="navBoardBtn">Доска настроения</button>
+      <button type="button" class="nav-btn" id="navDiaryBtn">Дневник</button>
+    </nav>
+
+    <div class="atmosphere-controls">
+      <select id="themeSelect" aria-label="Тема оформления">
+        <option value="coquette">🎀 Coquette Pink</option>
+        <option value="lavender">🪻 Lavender Dream</option>
+        <option value="matcha">🍵 Matcha Milk</option>
+        <option value="peach">🍑 Peach Sorbet</option>
+        <option value="sky">☁️ Baby Blue Sky</option>
+      </select>
+
+      <select id="soundSelect" aria-label="Уютный звук">
+        <option value="off">🔇 Без звука</option>
+        <option value="musicbox">🎶 Музыкальная шкатулка</option>
+        <option value="bubbles">🫧 Пузырьки</option>
+        <option value="lullaby">🧸 Колыбельная</option>
+        <option value="dew">💧 Капли росы</option>
+        <option value="sparkles">✨ Искорки</option>
+        <option value="chime">🎐 Колокольчики</option>
+        <option value="harp">🪉 Арфа</option>
+        <option value="starlight">🌟 Звёздный свет</option>
+        <option value="rain">🌧️ Тихий дождик</option>
+        <option value="ambient">☁️ Мягкое облако</option>
+      </select>
+
+      <button type="button" id="nightDraftBtn">🌙 Ночной черновик</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- РАЗДЕЛ 1: ДОСКА НАСТРОЕНИЯ -->
+    <section id="boardView">
+      <section class="card">
+        <h1>Доска настроения</h1>
+        <p class="subtitle">Добавляй заметки, фото и видео из галереи, рисуй на холсте и отправляй готовый момент в дневник.</p>
+
+        <div class="controls-row">
+          <input type="text" id="noteInput" placeholder="Напиши мысль или цитату...">
+          <button type="button" id="addNoteBtn">✍️ + Заметка</button>
+        </div>
+
+        <div class="controls-row media-picker-row">
+          <input type="file" id="mediaFileInput" accept="image/*,video/*" class="file-input-hidden">
+          <label for="mediaFileInput" class="file-picker-btn" id="mediaFileLabel">
+            <span class="file-picker-icon">🖼️</span>
+            <span class="file-picker-text" id="mediaFileName">Выбрать фото или видео</span>
+          </label>
+          <button type="button" class="fancy-add-btn" id="addMediaBtn">✨ Добавить на холст</button>
+        </div>
+
+        <div class="controls-row draw-toolbar">
+          <button type="button" class="secondary-btn" id="toggleDrawBtn">✏️ Рисовать</button>
+          <label class="draw-color-wrap" title="Цвет кисти">
+            <span>Цвет:</span>
+            <input type="color" id="brushColorInput" value="#ec6f99">
+          </label>
+          <select id="brushSizeSelect" aria-label="Толщина кисти">
+            <option value="3">Тонкая</option>
+            <option value="6" selected>Средняя</option>
+            <option value="11">Толстая</option>
+          </select>
+          <button type="button" class="secondary-btn" id="clearDrawingBtn">🧼 Стереть рисунок</button>
+        </div>
+
+        <div class="controls-row">
+          <button type="button" id="sendToDiaryBtn">💌 Отправить в дневник</button>
+          <button type="button" class="secondary-btn" id="clearBoardBtn">Очистить холст</button>
+        </div>
+
+        <div id="canvas" class="canvas">
+          <canvas id="drawCanvas" class="draw-layer"></canvas>
+          <div id="itemsLayer" class="items-layer"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- РАЗДЕЛ 2: ВХОД ПО ПИН-КОДУ -->
+    <section id="pinGateView" class="hidden">
+      <section class="card pin-card">
+        <h2 id="pinGateTitle">Вход в личный дневник</h2>
+        <p class="subtitle" id="pinGateSubtitle">Введи ПИН-код, чтобы открыть свои записи.</p>
+
+        <form id="pinGateForm" class="stack-form">
+          <input type="password" id="pinInput" inputmode="numeric" placeholder="Введи ПИН-код (минимум 4 символа)" required>
+          <input type="password" id="pinConfirmInput" inputmode="numeric" placeholder="Повтори ПИН-код" class="hidden">
+          <p class="error-text hidden" id="pinErrorText"></p>
+          <button type="submit" id="pinSubmitBtn">Открыть дневник</button>
+        </form>
+      </section>
+    </section>
+
+    <!-- РАЗДЕЛ 3: ЛИЧНЫЙ ДНЕВНИК -->
+    <section id="diaryView" class="hidden">
+      <section class="card">
+        <div class="diary-header">
+          <div>
+            <h1>Мой дневник</h1>
+            <p class="subtitle">Личные записи, моменты с доски и твои планы.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="secondary-btn" id="togglePlanBtn">📝 Планы</button>
+            <button type="button" class="secondary-btn" id="openChangePinBtn">🔑 Сменить ПИН</button>
+            <button type="button" class="secondary-btn" id="lockDiaryBtn">🔒 Выйти</button>
+          </div>
+        </div>
+
+        <!-- Выдвижной блок планов -->
+        <div id="planBox" class="collapsible-box">
+          <h3>Мои планы</h3>
+          <form id="addPlanForm" class="controls-row">
+            <input type="text" id="planInput" placeholder="Добавить новый план..." required>
+            <button type="submit">+ Добавить</button>
+          </form>
+          <ul id="planList" class="plan-list"></ul>
+        </div>
+
+        <!-- Выдвижной блок смены ПИН-кода -->
+        <div id="changePinBox" class="collapsible-box">
+          <h3>Смена ПИН-кода</h3>
+          <form id="changePinForm" class="stack-form">
+            <input type="password" id="oldPinInput" inputmode="numeric" placeholder="Текущий ПИН-код" required>
+            <input type="password" id="newPinInput" inputmode="numeric" placeholder="Новый ПИН-код (минимум 4 символа)" required>
+            <p class="error-text hidden" id="changePinMsg"></p>
+            <button type="submit">Сохранить новый ПИН</button>
+          </form>
+        </div>
+
+        <!-- Форма новой записи -->
+        <form id="newEntryForm" class="stack-form entry-form">
+          <h3>Новая запись</h3>
+          <input type="text" id="entryTitleInput" placeholder="Заголовок записи..." required>
+          <textarea id="entryContentInput" rows="4" placeholder="О чём ты думаешь сегодня?..." required></textarea>
+          <button type="submit">Сохранить запись</button>
+        </form>
+      </section>
+
+      <!-- Список записей -->
+      <div id="entriesList" class="entries-list"></div>
+    </section>
+  </main>
+
+  <!-- МОДАЛЬНОЕ ОКНО ПРОСМОТРА / ИСПРАВЛЕНИЯ МОМЕНТА С ДОСКИ -->
+  <div id="momentModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-window">
+      <div class="modal-top">
+        <div>
+          <h2 id="modalMomentTitle">Момент с доски настроения</h2>
+          <p class="subtitle" id="modalMomentMeta"></p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="secondary-btn view-only" id="modalEditBtn">✏️ Исправить</button>
+          <button type="button" class="secondary-btn edit-only" id="modalCancelEditBtn">Отмена</button>
+          <button type="button" class="secondary-btn" id="modalCloseBtn">✕</button>
+        </div>
+      </div>
+
+      <div class="edit-only edit-toolbar">
+        <div class="controls-row">
+          <input type="text" id="modalNoteInput" placeholder="Добавить заметку...">
+          <button type="button" id="modalAddNoteBtn">+ Заметка</button>
+        </div>
+        <div class="controls-row media-picker-row">
+          <input type="file" id="modalMediaFileInput" accept="image/*,video/*" class="file-input-hidden">
+          <label for="modalMediaFileInput" class="file-picker-btn" id="modalMediaFileLabel">
+            <span class="file-picker-icon">🎬</span>
+            <span class="file-picker-text" id="modalMediaFileName">Выбрать фото или видео</span>
+          </label>
+          <button type="button" class="fancy-add-btn" id="modalAddMediaBtn">✨ Добавить</button>
+        </div>
+      </div>
+
+      <div id="modalBoardCanvas" class="modal-board-canvas"></div>
+
+      <p id="modalMomentText" class="moment-text view-only"></p>
+
+      <form id="modalSaveForm" class="edit-only stack-form">
+        <textarea id="modalContentTextarea" rows="3" placeholder="Описание момента..."></textarea>
+        <button type="submit">💾 Сохранить изменения</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ЗАПРОСА РАЗРЕШЕНИЯ НА ГАЛЕРЕЮ -->
+  <div id="mediaPermissionModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-window permission-card">
+      <div class="permission-badge">📱 Доступ к галерее</div>
+      <h3>Разрешить доступ к фото и видео?</h3>
+      <p class="subtitle">
+        Сайт откроет галерею или файлы твоего устройства, чтобы ты могла добавить выбранное фото или короткое видео на доску настроения.
+      </p>
+      <div class="permission-actions">
+        <button type="button" class="secondary-btn" id="denyMediaPermissionBtn">Не разрешать</button>
+        <button type="button" class="fancy-add-btn" id="allowMediaPermissionBtn">Разрешить</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
